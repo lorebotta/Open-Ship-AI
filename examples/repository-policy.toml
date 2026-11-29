@@ -1,0 +1,24 @@
+# Copy to .github/open-ship.toml on the repository's trusted base branch.
+mode = "observe"
+review_on_push = true
+verify_reviews = false
+allow_forks = false
+allow_approval = false
+approve_on_check_success = false
+allow_ship = false
+allow_fix = false
+fix_on_failed_check = false
+resolve_text_conflicts = false
+max_files = 30
+max_changed_lines = 800
+max_repairs = 1
+min_human_approvals = 1
+protected_paths = ["src/auth/**", "src/billing/**"]
+approval_paths = ["src/docs/**"]
+repair_paths = ["src/ui/**"]
+criteria = "Escalate changes that affect authentication, billing, or stored data."
+
+# Enable write roles individually and pin each required check to its GitHub App.
+# [[checks]]
+# name = "CI / test"
+# app_id = 12345

@@ -1,0 +1,11 @@
+.git
+target
+dashboard/node_modules
+dashboard/dist
+keys
+.state
+.env
+*.db
+*.db-*
+*.pem
+open-ship.local.toml

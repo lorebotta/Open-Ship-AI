@@ -1,0 +1,4 @@
+kind = "open_ai"
+model = "gpt-5.4-mini"
+api_key_env = "OPENAI_API_KEY"
+reserve_microdollars = 60000

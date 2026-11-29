@@ -1,0 +1,48 @@
+name: Release artifacts
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            artifact: linux-x64
+            executable: open-ship
+          - os: windows-latest
+            artifact: windows-x64
+            executable: open-ship.exe
+          - os: macos-15
+            artifact: macos-arm64
+            executable: open-ship
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: rustup toolchain install 1.90.0 --profile minimal
+      - run: cargo +1.90.0 test --locked --workspace
+      - run: cargo +1.90.0 build --locked --release -p open-ship
+      - run: npm ci --ignore-scripts
+        working-directory: dashboard
+      - run: npm run build
+        working-directory: dashboard
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: open-ship-${{ matrix.artifact }}
+          path: |
+            target/release/${{ matrix.executable }}
+            dashboard/dist/
+            examples/
+            LICENSE
+          if-no-files-found: error

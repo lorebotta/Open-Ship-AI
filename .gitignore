@@ -1,0 +1,12 @@
+/target/
+/.state/
+**/node_modules/
+/dashboard/dist/
+.env
+*.pem
+*.db
+*.db-shm
+*.db-wal
+/open-ship.local.toml
+/open-ship-review.json
+/keys/

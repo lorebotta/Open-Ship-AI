@@ -1,0 +1,22 @@
+services:
+  open-ship:
+    build:
+      context: ..
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports: ["127.0.0.1:7934:7934"]
+    environment:
+      OPEN_SHIP_DATABASE_URL: "sqlite:///data/open-ship.db?mode=rwc"
+      OPEN_SHIP_WEBHOOK_SECRET: "${OPEN_SHIP_WEBHOOK_SECRET:?set the webhook secret}"
+      OPEN_SHIP_DASHBOARD_TOKEN: "${OPEN_SHIP_DASHBOARD_TOKEN:?set the dashboard token}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+    volumes:
+      - state:/data
+      - ../open-ship.local.toml:/config/open-ship.toml:ro
+      - ../keys:/config/keys:ro
+
+volumes:
+  state:

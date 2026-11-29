@@ -1,0 +1,32 @@
+listen = "127.0.0.1:7934"
+mode = "observe"
+workers = 3
+daily_microdollars = 2000000
+daily_calls = 40
+dashboard_dir = "dashboard/dist"
+send_actions_log = false
+
+[[repositories]]
+id = 123456789
+base_branches = ["main"]
+
+[reader]
+app_id = 100001
+installation_id = 200001
+private_key_file = "keys/reader.pem"
+bot_login = "example-open-ship-reader[bot]"
+
+[review_model]
+kind = "open_ai"
+model = "gpt-5.4-mini"
+api_key_env = "OPENAI_API_KEY"
+reserve_microdollars = 60000
+
+# A separate model is required for approvals, shipping and repairs.
+# [verification_model]
+# kind = "anthropic"
+# model = "your-available-model-id"
+# api_key_env = "ANTHROPIC_API_KEY"
+# reserve_microdollars = 120000
+
+# For the mutation roles and model adapter examples see docs/setup.md.
