@@ -42,7 +42,7 @@ Use an exact 40-character head SHA. The CLI formats any command, for example `op
 | `/open-ship ship <sha>` | Authorize assessment and merge of that head |
 | `/open-ship cancel <sha>` | Cancel outstanding work for that head |
 
-Automatic reviews can also start on PR updates. Trusted check success can trigger approval when the repository opts in. Delivery retries, cancellation, operation outcomes and mutation records are visible through the dashboard. Metrics are available at `/metrics` with the operator token.
+Automatic reviews can also start on PR updates. Trusted check success can trigger approval when the repository opts in. The dashboard shows retries, cancellation, operation outcomes and mutation records, and alerts connected operators to new failures and writes that need reconciliation. Metrics are available at `/metrics` with the operator token.
 
 ## Development
 

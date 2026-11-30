@@ -43,7 +43,8 @@ async function get<T>(path: string, token: string, signal: AbortSignal): Promise
 function App() {
   const [token, setToken] = useState('')
   const [draft, setDraft] = useState('')
-  const [jobs, setJobs] = useState<Job[] | null>(null)
+  const [activity, setActivity] = useState<{ jobs: Job[]; alerts: Job[] } | null>(null)
+  const jobs = activity?.jobs
   const [selected, setSelected] = useState<string | null>(null)
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
@@ -54,18 +55,27 @@ function App() {
   useEffect(() => {
     if (!token) return
     const controller = new AbortController()
+    let timer: number | undefined
     async function update() {
       try {
         const result = await get<Job[]>('/api/jobs', token, controller.signal)
-        setJobs(result)
+        if (controller.signal.aborted) return
+        setActivity(previous => {
+          if (!previous) return { jobs: result, alerts: [] }
+          const known = new Set(previous.jobs.filter(job => attention.has(job.state)).map(job => job.id))
+          const unread = new Set(previous.alerts.map(job => job.id))
+          const alerts = result.filter(job => attention.has(job.state) && (!known.has(job.id) || unread.has(job.id)))
+          return { jobs: result, alerts }
+        })
         setFailure('')
       } catch (error) {
         if (!controller.signal.aborted) setFailure((error as Error).message)
+      } finally {
+        if (!controller.signal.aborted) timer = window.setTimeout(update, 8_000)
       }
     }
     void update()
-    const timer = window.setInterval(update, 8_000)
-    return () => { controller.abort(); window.clearInterval(timer) }
+    return () => { controller.abort(); window.clearTimeout(timer) }
   }, [token, refresh])
 
   useEffect(() => {
@@ -86,7 +96,7 @@ function App() {
 
   function disconnect() {
     setToken('')
-    setJobs(null)
+    setActivity(null)
     setSelected(null)
     setFailure('')
   }
@@ -120,6 +130,13 @@ function App() {
         ) : (
           <>
             {failure && <div className="notice" role="alert">{failure}</div>}
+            {activity && activity.alerts.length > 0 && <section className="notice job-alerts" aria-label="Job notifications">
+              <p role="status">{activity.alerts.length === 1 ? 'One job now needs attention.' : `${activity.alerts.length} jobs now need attention.`}</p>
+              <div>
+                <button onClick={() => { setQuery(''); setFilter('attention'); setSelected(activity.alerts[0].id) }}>View jobs</button>
+                <button onClick={() => setActivity(previous => previous && { ...previous, alerts: [] })}>Dismiss</button>
+              </div>
+            </section>}
             {jobs && <section aria-label="Job summary" className="summary">
               <Stat name="Recent jobs" number={jobs.length} />
               <Stat name="Queued or running" number={jobs.filter(job => active.has(job.state)).length} />

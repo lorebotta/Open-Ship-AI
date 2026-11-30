@@ -31,6 +31,8 @@ h3 { font-size: 1rem; margin-bottom: .35rem; }
 .primary { color: #fff; background: #075f4f; border-color: #075f4f; }
 .primary:hover { background: #084c40; }
 .notice { margin-bottom: 1rem; padding: .8rem 1rem; border-radius: .5rem; background: #fae7db; color: #763804; }
+.job-alerts, .job-alerts > div { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.job-alerts { justify-content: space-between; }
 .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; margin-bottom: 1.35rem; }
 .stat { padding: .85rem 1rem; }
 .stat span { color: #49616b; display: block; font-size: .875rem; }

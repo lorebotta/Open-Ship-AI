@@ -55,6 +55,7 @@ app_id = 42
 struct Fake {
     writes: Mutex<Vec<(Method, String, Value)>>,
     failing: bool,
+    finding: bool,
     stale_on_recheck: bool,
     pulls: std::sync::atomic::AtomicUsize,
 }
@@ -78,6 +79,11 @@ async fn github_or_model(State(fake): State<Arc<Fake>>, incoming: Request) -> Re
         Method::POST if path == "/api/chat" => {
             let model = input["model"].as_str().unwrap();
             let result = match model {
+                "reviewer" if fake.finding => json!({
+                    "summary": "One source file reviewed.",
+                    "findings": [{"path":"src/lib.rs","line":1,"severity":"medium",
+                        "message":"Preserve the caller's expected return value."}]
+                }),
                 "reviewer" => json!({"summary": "One source file reviewed.", "findings": []}),
                 "verifier" => {
                     json!({"risk":"low", "safe_to_approve":true, "rationale":"Bounded change."})
@@ -288,10 +294,13 @@ async fn signed_webhooks_drive_guarded_github_operations() {
         (Mode::Active, &["fix"][..], true, false, 1),
         (Mode::Active, &["trusted-check"][..], false, false, 1),
         (Mode::Active, &["untrusted-check"][..], false, false, 0),
+        (Mode::Active, &["review"][..], false, false, 2),
         (Mode::Active, &["review"][..], false, true, 0),
     ] {
+        let finding = actions == ["review"];
         let fake = Arc::new(Fake {
             failing,
+            finding,
             stale_on_recheck: stale,
             ..Fake::default()
         });
@@ -443,6 +452,12 @@ reserve_microdollars = 0
         let writes = fake.writes.lock().unwrap();
         assert_eq!(writes.len(), expected_writes, "{writes:?}");
         for (_, path, body) in writes.iter() {
+            if finding && path.ends_with("/reviews") {
+                assert_eq!(body["event"], "COMMENT");
+                assert_eq!(body["comments"][0]["path"], "src/lib.rs");
+                assert_eq!(body["comments"][0]["line"], 1);
+                assert_eq!(body["comments"][0]["side"], "RIGHT");
+            }
             let bound = match path.rsplit('/').next().unwrap() {
                 "reviews" => &body["commit_id"],
                 "check-runs" => &body["head_sha"],

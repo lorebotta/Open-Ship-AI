@@ -11,7 +11,7 @@
 ## Baseline measured on Windows
 
 - The Rust 1.90 suite passed with an isolated HTTP GitHub and model fixture, covering Observe and authorized mutations.
-- The production dashboard was verified in Chromium at 1320 px and 390 px, including token rejection, filtering and opening the audit detail.
+- The production dashboard was verified in Chromium at 1320 px and 390 px, including token rejection, filtering, opening the audit detail and alerting on new failures.
 - The in-memory SQLite benchmark processed 2,000 enqueue, claim and finish cycles in 508 ms (about 3,936 jobs/s). It measures the queue on one workstation without network or inference.
 
 ## Operator validation
